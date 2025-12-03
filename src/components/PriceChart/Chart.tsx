@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   AreaChart,
   Area,
@@ -39,12 +40,28 @@ const CustomTooltip = ({ active, payload }: any) => {
 };
 
 export function Chart() {
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+
+  // Split data based on active index
+  const leftData =
+    activeIndex !== null ? klineData.slice(0, activeIndex + 1) : klineData;
+  const rightData = activeIndex !== null ? klineData.slice(activeIndex) : [];
+
   return (
     <ResponsiveContainer width="100%" height={300}>
-      <AreaChart data={klineData}>
+      <AreaChart
+        data={klineData}
+        onMouseMove={(e: any) => {
+          if (e && e.activeTooltipIndex !== undefined) {
+            setActiveIndex(e.activeTooltipIndex);
+          }
+        }}
+        onMouseLeave={() => setActiveIndex(null)}
+      >
         <defs>
+          {/* Full opacity pattern for left side */}
           <pattern
-            id="dotPattern"
+            id="dotPatternFull"
             x="0"
             y="0"
             width="8"
@@ -59,6 +76,23 @@ export function Chart() {
               fill="rgba(16, 170, 111, 1)"
             />
           </pattern>
+          {/* Half opacity pattern for right side */}
+          <pattern
+            id="dotPatternHalf"
+            x="0"
+            y="0"
+            width="8"
+            height="8"
+            patternUnits="userSpaceOnUse"
+          >
+            <rect
+              x="2.5"
+              y="2.5"
+              width="3"
+              height="3"
+              fill="rgba(16, 170, 111, 0.5)"
+            />
+          </pattern>
         </defs>
         {/* <CartesianGrid strokeDasharray="9 9" /> */}
         {/* <XAxis dataKey="name" /> */}
@@ -68,16 +102,48 @@ export function Chart() {
           cursor={{ stroke: "rgba(36, 193, 141, 0.5)", strokeWidth: 1 }}
         />
 
-        {/* Green area with dot pattern fill */}
-        <Area
-          type="monotone"
-          dataKey="close"
-          stroke="rgba(36, 193, 141, 1)"
-          strokeWidth={2}
-          fill="url(#dotPattern)"
-          fillOpacity={1}
-          dot={false}
-        />
+        {/* Left side - full opacity */}
+        {activeIndex !== null && (
+          <Area
+            data={leftData}
+            type="monotone"
+            dataKey="close"
+            stroke="rgba(36, 193, 141, 1)"
+            strokeWidth={2}
+            fill="url(#dotPatternFull)"
+            fillOpacity={1}
+            dot={false}
+            isAnimationActive={false}
+          />
+        )}
+
+        {/* Right side - half opacity */}
+        {activeIndex !== null && rightData.length > 0 && (
+          <Area
+            data={rightData}
+            type="monotone"
+            dataKey="close"
+            stroke="rgba(36, 193, 141, 0.5)"
+            strokeWidth={2}
+            fill="url(#dotPatternHalf)"
+            fillOpacity={1}
+            dot={false}
+            isAnimationActive={false}
+          />
+        )}
+
+        {/* Default - full opacity when not hovering */}
+        {activeIndex === null && (
+          <Area
+            type="monotone"
+            dataKey="close"
+            stroke="rgba(36, 193, 141, 1)"
+            strokeWidth={2}
+            fill="url(#dotPatternFull)"
+            fillOpacity={1}
+            dot={false}
+          />
+        )}
       </AreaChart>
     </ResponsiveContainer>
   );
