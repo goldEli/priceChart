@@ -14,6 +14,12 @@ import { klineData } from "./klineData";
 // Custom Tooltip Component
 const CustomTooltip = ({ active, payload }: any) => {
   if (active && payload && payload.length) {
+    // Find the valid value from the payload (either closeLeft or closeRight)
+    const dataPoint = payload.find(
+      (p: any) => p.value !== null && p.value !== undefined
+    );
+    if (!dataPoint) return null;
+
     return (
       <div
         style={{
@@ -31,7 +37,7 @@ const CustomTooltip = ({ active, payload }: any) => {
             fontWeight: "bold",
           }}
         >
-          ${payload[0].value.toLocaleString()}
+          ${dataPoint.value.toLocaleString()}
         </p>
       </div>
     );
@@ -40,23 +46,18 @@ const CustomTooltip = ({ active, payload }: any) => {
 };
 
 export function Chart() {
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
-
-  // Split data based on active index
-  const leftData =
-    activeIndex !== null ? klineData.slice(0, activeIndex + 1) : klineData;
-  const rightData = activeIndex !== null ? klineData.slice(activeIndex) : [];
+  const [activeX, setActiveX] = useState<number | null>(null);
 
   return (
     <ResponsiveContainer width="100%" height={300}>
       <AreaChart
         data={klineData}
         onMouseMove={(e: any) => {
-          if (e && e.activeTooltipIndex !== undefined) {
-            setActiveIndex(e.activeTooltipIndex);
+          if (e && e.activeCoordinate) {
+            setActiveX(e.activeCoordinate.x);
           }
         }}
-        onMouseLeave={() => setActiveIndex(null)}
+        onMouseLeave={() => setActiveX(null)}
       >
         <defs>
           {/* Full opacity pattern for left side */}
@@ -93,6 +94,10 @@ export function Chart() {
               fill="rgba(16, 170, 111, 0.5)"
             />
           </pattern>
+          {/* Clip path for the left (full opacity) layer */}
+          <clipPath id="left-clip">
+            <rect x="0" y="0" width={activeX ?? "100%"} height="100%" />
+          </clipPath>
         </defs>
         {/* <CartesianGrid strokeDasharray="9 9" /> */}
         {/* <XAxis dataKey="name" /> */}
@@ -102,48 +107,30 @@ export function Chart() {
           cursor={{ stroke: "rgba(36, 193, 141, 0.5)", strokeWidth: 1 }}
         />
 
-        {/* Left side - full opacity */}
-        {activeIndex !== null && (
-          <Area
-            data={leftData}
-            type="monotone"
-            dataKey="close"
-            stroke="rgba(36, 193, 141, 1)"
-            strokeWidth={2}
-            fill="url(#dotPatternFull)"
-            fillOpacity={1}
-            dot={false}
-            isAnimationActive={false}
-          />
-        )}
+        {/* Layer 1: Right Side Style (Half Opacity) - Always rendered as background */}
+        <Area
+          type="monotone"
+          dataKey="close"
+          stroke="rgba(36, 193, 141, 0.5)"
+          strokeWidth={2}
+          fill="url(#dotPatternHalf)"
+          fillOpacity={1}
+          dot={false}
+          isAnimationActive={false}
+        />
 
-        {/* Right side - half opacity */}
-        {activeIndex !== null && rightData.length > 0 && (
-          <Area
-            data={rightData}
-            type="monotone"
-            dataKey="close"
-            stroke="rgba(36, 193, 141, 0.5)"
-            strokeWidth={2}
-            fill="url(#dotPatternHalf)"
-            fillOpacity={1}
-            dot={false}
-            isAnimationActive={false}
-          />
-        )}
-
-        {/* Default - full opacity when not hovering */}
-        {activeIndex === null && (
-          <Area
-            type="monotone"
-            dataKey="close"
-            stroke="rgba(36, 193, 141, 1)"
-            strokeWidth={2}
-            fill="url(#dotPatternFull)"
-            fillOpacity={1}
-            dot={false}
-          />
-        )}
+        {/* Layer 2: Left Side Style (Full Opacity) - Rendered on top and clipped */}
+        <Area
+          type="monotone"
+          dataKey="close"
+          stroke="rgba(36, 193, 141, 1)"
+          strokeWidth={2}
+          fill="url(#dotPatternFull)"
+          fillOpacity={1}
+          dot={false}
+          isAnimationActive={false}
+          clipPath="url(#left-clip)"
+        />
       </AreaChart>
     </ResponsiveContainer>
   );
