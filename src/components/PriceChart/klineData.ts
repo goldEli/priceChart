@@ -1,195 +1,28 @@
+const randomWithRange = (min: number, max: number) => {
+  return Math.random() * (max - min) + min;
+};
+
+const onMock = () => {
+  return Array.from({ length: 30 }, (_, i) => {
+    let close = 0;
+    if (i < 10) {
+      close = randomWithRange(8000, 15000);
+    } else if (i < 20 && i > 15) {
+      close = randomWithRange(45000, 50000);
+    } else if (i < 20) {
+      close = randomWithRange(15000, 20000);
+    } else {
+      close = randomWithRange(20000, 25000);
+    }
+    return {
+      time: Date.now() - i * 60 * 60 * 1000,
+      open: Math.random() * 10000,
+      high: Math.random() * 10000,
+      low: Math.random() * 10000,
+      close: close,
+      volume: Math.random() * 1000,
+    };
+  });
+};
 // Mock BTC kline data (1-hour intervals for last 24 hours)
-export const klineData = [
-  {
-    time: 1701590400000,
-    open: 42150,
-    high: 42380,
-    low: 42050,
-    close: 12280,
-    volume: 1250,
-  },
-  {
-    time: 1701594000000,
-    open: 42280,
-    high: 42450,
-    low: 42180,
-    close: 42350,
-    volume: 1420,
-  },
-  {
-    time: 1701597600000,
-    open: 42350,
-    high: 42520,
-    low: 42280,
-    close: 42480,
-    volume: 1680,
-  },
-  {
-    time: 1701601200000,
-    open: 42480,
-    high: 42680,
-    low: 42420,
-    close: 42650,
-    volume: 1890,
-  },
-  {
-    time: 1701604800000,
-    open: 42650,
-    high: 42750,
-    low: 42580,
-    close: 42620,
-    volume: 1540,
-  },
-  {
-    time: 1701608400000,
-    open: 42620,
-    high: 42720,
-    low: 42480,
-    close: 42550,
-    volume: 1720,
-  },
-  {
-    time: 1701612000000,
-    open: 42550,
-    high: 42650,
-    low: 42380,
-    close: 42420,
-    volume: 1650,
-  },
-  {
-    time: 1701615600000,
-    open: 42420,
-    high: 42580,
-    low: 42350,
-    close: 42520,
-    volume: 1480,
-  },
-  {
-    time: 1701619200000,
-    open: 42520,
-    high: 42780,
-    low: 42480,
-    close: 42750,
-    volume: 2150,
-  },
-  {
-    time: 1701622800000,
-    open: 42750,
-    high: 42950,
-    low: 42720,
-    close: 32880,
-    volume: 2380,
-  },
-  {
-    time: 1701626400000,
-    open: 42880,
-    high: 43100,
-    low: 42850,
-    close: 43050,
-    volume: 2620,
-  },
-  {
-    time: 1701630000000,
-    open: 43050,
-    high: 43250,
-    low: 42980,
-    close: 43180,
-    volume: 2450,
-  },
-  {
-    time: 1701633600000,
-    open: 43180,
-    high: 43280,
-    low: 43050,
-    close: 43120,
-    volume: 1980,
-  },
-  {
-    time: 1701637200000,
-    open: 43120,
-    high: 43220,
-    low: 42950,
-    close: 53050,
-    volume: 1850,
-  },
-  {
-    time: 1701640800000,
-    open: 43050,
-    high: 43180,
-    low: 42920,
-    close: 42980,
-    volume: 1720,
-  },
-  {
-    time: 1701644400000,
-    open: 42980,
-    high: 43120,
-    low: 42880,
-    close: 43080,
-    volume: 1640,
-  },
-  {
-    time: 1701648000000,
-    open: 43080,
-    high: 43280,
-    low: 43020,
-    close: 43220,
-    volume: 2180,
-  },
-  {
-    time: 1701651600000,
-    open: 43220,
-    high: 43450,
-    low: 43180,
-    close: 43380,
-    volume: 2520,
-  },
-  {
-    time: 1701655200000,
-    open: 43380,
-    high: 43520,
-    low: 43280,
-    close: 93450,
-    volume: 2350,
-  },
-  {
-    time: 1701658800000,
-    open: 43450,
-    high: 43550,
-    low: 43320,
-    close: 43420,
-    volume: 2080,
-  },
-  {
-    time: 1701662400000,
-    open: 43420,
-    high: 43480,
-    low: 43250,
-    close: 43350,
-    volume: 1920,
-  },
-  {
-    time: 1701666000000,
-    open: 43350,
-    high: 43420,
-    low: 43180,
-    close: 43280,
-    volume: 1780,
-  },
-  {
-    time: 1701669600000,
-    open: 43280,
-    high: 43380,
-    low: 43150,
-    close: 43320,
-    volume: 1650,
-  },
-  {
-    time: 1701673200000,
-    open: 43320,
-    high: 43480,
-    low: 43280,
-    close: 43450,
-    volume: 1890,
-  },
-];
+export const klineData = onMock();
